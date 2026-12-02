@@ -1,0 +1,14 @@
+{
+  "name_type": "sports_team",
+  "count": 6,
+  "constraints": {
+    "language": "English",
+    "sport": "basketball",
+    "city_or_region": "Philadelphia",
+    "colors": ["blue", "gold"],
+    "tone": "energetic and community-focused",
+    "max_words": 2,
+    "excluded_words": ["warriors"]
+  },
+  "max_refinement_iterations": 2
+}

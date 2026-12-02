@@ -1,0 +1,14 @@
+{
+  "name_type": "baby",
+  "count": 6,
+  "constraints": {
+    "language": "English",
+    "origin": "Tamil",
+    "desired_meaning": "hope, light, or new beginning",
+    "unisex": true,
+    "max_words": 1,
+    "max_characters": 12,
+    "easy_to_pronounce": true
+  },
+  "max_refinement_iterations": 2
+}

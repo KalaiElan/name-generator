@@ -1,0 +1,16 @@
+{
+  "name_type": "business",
+  "count": 8,
+  "constraints": {
+    "language": "English",
+    "industry": "cybersecurity",
+    "target_audience": "small and medium businesses",
+    "style": ["modern", "trustworthy"],
+    "max_words": 2,
+    "max_characters": 18,
+    "starts_with": "S",
+    "excluded_words": ["secure", "global"],
+    "easy_to_pronounce": true
+  },
+  "max_refinement_iterations": 3
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NameCraft AI - Creative name generator</title>
+  <style>
+    :root{font-family:Inter,system-ui,sans-serif;color:#13213c;background:#f4f7fb}*{box-sizing:border-box}
+    body{margin:0}.wrap{max-width:1000px;margin:auto;padding:38px 20px}h1{margin:0 0 8px;font-size:2.3rem}h1 .sub{font-size:1.1rem;font-weight:500;color:#53617a}.lead{color:#53617a}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:white;padding:22px;border-radius:16px;box-shadow:0 8px 28px #22335a14}
+    label{display:block;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e5;border-radius:9px;font:inherit}
+    textarea{min-height:88px}button{margin-top:18px;background:#3156d3;color:white;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.55}.item{border-left:4px solid #5a75df;padding:10px 14px;margin:12px 0;background:#f7f9ff}.score{float:right;font-weight:800}.error{color:#a21d2e;white-space:pre-wrap}.note{font-size:.9rem;color:#69758a}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body><main class="wrap">
+  <h1>NameCraft AI <span class="sub">- Creative name generator</span></h1><p class="lead">Baby, business, and sports-team names—generated, validated, critiqued, and refined.</p>
+  <div class="grid"><section class="card"><form id="form">
+    <label>Category</label><select id="type"><option value="baby">Baby</option><option value="business">Business</option><option value="sports_team">Sports team</option></select>
+    <label>Number of names</label><input id="count" type="number" min="1" max="25" value="8">
+    <label>Language</label><input id="language" value="English">
+    <label>Category details</label><textarea id="details" placeholder="Examples: Tamil origin and meaning hope; cybersecurity for small businesses; basketball team in Philadelphia"></textarea>
+    <label>Style (comma-separated)</label><input id="style" placeholder="modern, memorable, bold">
+    <div class="grid"><div><label>Max words</label><input id="maxWords" type="number" min="1" max="5" value="2"></div><div><label>Max characters</label><input id="maxChars" type="number" min="2" max="50" value="20"></div></div>
+    <label>Starts with</label><input id="starts" placeholder="Optional">
+    <label>Must not include (comma-separated)</label><input id="excluded" placeholder="global, tech">
+    <button id="go">Generate and self-refine</button><p class="note">Business/team results are creative suggestions, not legal-clearance results.</p>
+  </form></section><section class="card"><h2>Results</h2><div id="status" class="note">Submit the form to begin.</div><div id="results"></div></section></div>
+</main><script>
+const el=id=>document.getElementById(id), split=id=>el(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+el('form').addEventListener('submit',async e=>{e.preventDefault();el('go').disabled=true;el('status').textContent='Generating, checking, critiquing, and refining…';el('results').innerHTML='';
+ const type=el('type').value, details=el('details').value.trim(), c={language:el('language').value,style:split('style'),max_words:+el('maxWords').value||null,max_characters:+el('maxChars').value||null,starts_with:el('starts').value||null,excluded_words:split('excluded')};
+ if(type==='baby') c.desired_meaning=details||null; if(type==='business') c.product_or_service=details||null; if(type==='sports_team') c.sport=details||null;
+ try{const r=await fetch('/v1/names/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name_type:type,count:+el('count').value,constraints:c,max_refinement_iterations:2})});const data=await r.json();if(!r.ok)throw new Error(data.detail||JSON.stringify(data));
+ el('status').textContent=`${data.status} • ${data.names.length} names • ${data.iterations} refinement iteration(s)`;el('results').innerHTML=data.names.map(n=>`<div class="item"><span class="score">${n.score}</span><strong>${escapeHtml(n.name)}</strong><p>${escapeHtml(n.meaning)}</p><small>${escapeHtml(n.rationale)}</small></div>`).join('')+(data.warnings||[]).map(w=>`<p class="note">⚠ ${escapeHtml(w)}</p>`).join('');
+ }catch(err){el('status').innerHTML=`<span class="error">${escapeHtml(err.message)}</span>`}finally{el('go').disabled=false;}});
+function escapeHtml(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+</script></body></html>
